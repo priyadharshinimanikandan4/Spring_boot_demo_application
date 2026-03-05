@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login Page</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 400px;
+            margin: 50px auto;
+        }
+        input, button {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+        }
+        #msg {
+            font-weight: bold;
+            color: green;
+        }
+    </style>
+</head>
+<body>
+
+<h2>Login</h2>
+
+<form id="loginForm">
+    <input type="text" name="email" placeholder="Email" id="email" required>
+    <input type="password" name="password" placeholder="Password" id="password" required>
+    <button type="submit" id="loginBtn">Login</button>
+</form>
+
+<p id="msg">Login Page Loaded</p>
+
+<script>
+document.getElementById("loginForm").addEventListener("submit", function(e) {
+    e.preventDefault(); // Prevent normal form submission
+
+    const email = document.getElementById("email").value;
+    const password = document.getElementById("password").value;
+
+    fetch("/login", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({email, password})
+    })
+    .then(res => res.text())
+    .then(msg => {
+        const msgEl = document.getElementById("msg");
+        msgEl.innerText = msg;
+
+        if (msg === "LOGIN SUCCESS") {
+            msgEl.style.color = "green";
+            // Redirect to post page after 1 second
+            setTimeout(() => {
+                window.location.href = "/post-ui";
+            }, 1000);
+        } else {
+            msgEl.style.color = "red";
+        }
+    })
+    .catch(err => {
+        console.error(err);
+        document.getElementById("msg").innerText = "An error occurred.";
+        document.getElementById("msg").style.color = "red";
+    });
+});
+</script>
+
+</body>
+</html>
